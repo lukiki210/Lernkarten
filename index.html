@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Lernkarten">
+<title>Lernkarten</title>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light;
+--bg:#eef1f4;--card:#fff;--ink:#14213d;--mute:#5b6478;--line:#c9d0db;--accent:#f2b705;--ok:#1f7a4d;--no:#b4372f}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#101623;--card:#1a2236;--ink:#e8ecf4;--mute:#9aa5bd;--line:#2d3752;--accent:#f2b705;--ok:#4cc98a;--no:#ff7b72}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#101623;--card:#1a2236;--ink:#e8ecf4;--mute:#9aa5bd;--line:#2d3752;--accent:#f2b705;--ok:#4cc98a;--no:#ff7b72}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Georgia,"Times New Roman",serif;min-height:100vh}
+main{max-width:640px;margin:0 auto;padding:20px 16px 40px}
+h1{font:700 22px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;margin:0 0 4px}
+.sub{color:var(--mute);font:14px system-ui,sans-serif;margin:0 0 16px}
+.bar{height:8px;background:var(--line);border-radius:4px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .3s}
+.stats{display:flex;justify-content:space-between;font:14px system-ui,sans-serif;color:var(--mute);margin:8px 0 16px}
+.card{background:var(--card);border:2px solid var(--ink);border-left:10px solid var(--accent);border-radius:6px;min-height:280px;padding:22px 20px;cursor:pointer;width:100%;text-align:left;color:var(--ink);font:inherit;display:block}
+.card:focus-visible,button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.tag{font:600 13px system-ui,sans-serif;color:var(--mute);margin-bottom:10px}
+.q{font-size:21px;font-weight:700;line-height:1.35}
+.a{font-size:17px}
+.a ul{margin:6px 0 0;padding-left:20px}.a p{margin:0 0 6px}
+.hint{margin-top:18px;font:14px system-ui,sans-serif;color:var(--mute)}
+.row{display:flex;gap:10px;margin-top:14px}
+button.act{flex:1;padding:14px;border-radius:6px;border:2px solid;font:600 16px system-ui,sans-serif;cursor:pointer;background:var(--card)}
+.no{color:var(--no);border-color:var(--no)!important}.ok{color:var(--ok);border-color:var(--ok)!important}
+button.act:disabled{opacity:.35;cursor:default}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:20px}
+button.t{padding:8px 12px;border-radius:6px;border:1px solid var(--line);background:transparent;color:var(--ink);font:14px system-ui,sans-serif;cursor:pointer}
+.done{text-align:center;padding:40px 10px;border:2px solid var(--ink);border-radius:6px;background:var(--card)}
+.write{margin-top:14px;border:1px solid var(--line);border-radius:6px;background:var(--card);padding:10px}
+.wh{display:flex;gap:6px;align-items:center;margin-bottom:8px;font:600 14px system-ui,sans-serif}
+.wh span{flex:1}
+.wh button{padding:6px 10px;border-radius:6px;border:1px solid var(--line);background:transparent;color:var(--ink);font:14px system-ui,sans-serif;cursor:pointer}
+.wh button.on{background:var(--ink);color:var(--card)}
+#txt{width:100%;min-height:140px;resize:vertical;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);font:17px/1.5 system-ui,sans-serif;padding:10px}
+.subj{display:block;width:100%;text-align:left;margin-bottom:12px;padding:16px;background:var(--card);color:var(--ink);border:2px solid var(--ink);border-left:10px solid var(--accent);border-radius:6px;font:inherit;cursor:pointer}
+.subj b{font:700 19px system-ui,sans-serif;display:block}
+.subj small{font:14px system-ui,sans-serif;color:var(--mute)}
+.subj .bar{margin-top:10px}
+.note{font:14px system-ui,sans-serif;color:var(--mute);margin-top:8px}
+#pad{display:none;width:100%;height:240px;border:1px dashed var(--line);border-radius:6px;background:var(--bg);touch-action:none}
+html{-webkit-text-size-adjust:100%}
+body{-webkit-tap-highlight-color:transparent}
+main{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+button{touch-action:manipulation}
+.t,.wh button{min-height:44px;padding:10px 14px}
+button.act{min-height:54px}
+.row{position:sticky;bottom:env(safe-area-inset-bottom,0px);background:var(--bg);padding:10px 0;margin-top:8px;z-index:5}
+#pad{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+@media (min-width:700px){main{max-width:760px}.q{font-size:26px}.a{font-size:19px}.card{min-height:340px;padding:28px 26px}#txt{font-size:18px;min-height:180px}#pad{height:320px}.subj{padding:22px}.subj b{font-size:22px}}
+@media (min-width:900px) and (orientation:landscape){main{max-width:1180px}#study{display:grid;grid-template-columns:1fr 1fr;column-gap:24px;align-items:start}#study>*{grid-column:1/-1}#study>#stage{grid-column:1;grid-row:6}#study>.write{grid-column:2;grid-row:6/8;margin-top:0}#study>#btns{grid-column:1;grid-row:7}#pad{height:420px}#txt{min-height:300px}}
+[hidden]{display:none!important}
+.lg{max-width:420px;margin:40px auto 0}.lg label{display:block;font:600 14px system-ui,sans-serif;margin:14px 0 4px}.lg input{width:100%;font:17px system-ui,sans-serif;padding:12px;border:2px solid var(--ink);border-radius:6px;background:var(--card);color:var(--ink)}.lg .row{position:static;padding:0}#lmsg{min-height:22px;color:var(--no);font:14px system-ui,sans-serif;margin-top:10px}
+</style>
+</head>
+<body>
+<main>
+<section id="login" class="lg" hidden><h1>Lernkarten</h1><p class="sub">Melde dich an, damit dein Lernstand nur dir gehört. Der Lernstand wird in diesem Browser gespeichert.</p><label for="lu">Benutzername</label><input id="lu" autocomplete="username" autocapitalize="none" autocorrect="off" maxlength="20"><label for="lp">Passwort</label><input id="lp" type="password" autocomplete="current-password"><p id="lmsg" role="alert"></p><div class="row"><button class="act ok" id="lIn">Anmelden</button><button class="act" id="lNew" style="border-color:var(--ink);color:var(--ink)">Konto anlegen</button></div><div class="tools"><button class="t" id="lGuest">Als Gast ansehen (ohne Speichern)</button></div></section>
+<section id="home" hidden><h1>Lernkarten</h1><p class="sub">Wähle ein Fach. Jedes Fach hat eigene Karten und einen eigenen Lernstand.</p><div id="list"></div><p class="note" id="sync"></p><p class="note" id="who"></p><button class="t" id="logout" hidden>Abmelden</button><p class="note">Weitere Fächer: Schick mir den nächsten Fragenkatalog, dann ergänze ich ihn hier.</p></section>
+<section id="study" hidden><button class="t" id="back">‹ Alle Fächer</button><h1 id="title" style="margin-top:12px">Fach</h1>
+<p class="sub">Karte antippen zum Umdrehen. Tasten: Leertaste = umdrehen, 1 = nochmal, 2 = gewusst.</p>
+<div class="bar"><i id="bar"></i></div>
+<div class="stats"><span id="s1"></span><span id="s2"></span></div>
+<div id="stage"></div>
+<div class="write">
+<div class="wh"><span>Deine Antwort</span><button id="mTxt" class="on">Tippen / Scribble</button><button id="mDraw">Zeichnen</button><button id="wClear">Leeren</button></div>
+<textarea id="txt" placeholder="Antwort eintippen oder mit dem Apple Pencil schreiben" autocomplete="off" spellcheck="false"></textarea>
+<canvas id="pad"></canvas>
+</div>
+<div class="row" id="btns">
+<button class="act no" id="bNo" disabled>Nochmal üben</button>
+<button class="act ok" id="bOk" disabled>Wusste ich</button>
+</div>
+<div class="tools">
+<button class="t" id="tShuf">Mischen</button>
+<button class="t" id="tOpen">Nur offene Karten</button>
+<button class="t" id="tReset">Alles zurücksetzen</button>
+</div>
+</section>
+</main>
+<script>
+const SUBJECTS=[{id:"auftragsabwicklung",name:"Auftragsabwicklung",removed:[8,10,11],cards:[
+["Nennen Sie die am Bau Beteiligten und deren Hauptaufgaben",["<b>Bauherr:</b> Finanzplan erstellen, Zustimmung zum Bauauftrag, Übernahme/Abnahme","<b>Genehmigungsbehörde:</b> beraten, Genehmigungsverfahren erteilen, Abnahme","<b>Entwurfsverfasser:</b> Vorentwurfsplanung, Kostenschätzung, Abnahme","<b>Fachplaner:</b> Vorstatik, Kostenschätzung, Werkplanung (1:50)","<b>Bauleiter:</b> grober Ablaufplan, Statik (Fachentwürfe), Angebotsprüfung","<b>Unternehmer:</b> Arbeitsvorbereitung, Ausführen der Arbeiten, Abnahme"],1],
+["Was sind Spatenpläne? Nennen Sie drei Beispiele.",["Spatenpläne sind Pläne für Ver- und Entsorgungsleitungen.","Z. B. Gas, Wasser, Abwasser, Telefon"]],
+["Definieren Sie den Begriff Bauherr.",["Bauherr ist, wer auf eigene Verantwortung eine bauliche Anlage vorbereitet oder ausführt oder vorbereiten und ausführen lässt (BayBO)."]],
+["Wer kann bei den am Bau Beteiligten noch als Entwurfsverfasser auftreten? Was fällt in seinen Verantwortungsbereich?",["Unternehmer, Bauherr, Architekt, Bauleiter","Er ist für die Vollständigkeit und Brauchbarkeit seines Entwurfs verantwortlich."],1],
+["Wer ist für den reibungslosen Ablauf der Fachplanung verantwortlich?",["Der Entwurfsverfasser."]],
+["Definieren Sie den Begriff Unternehmer.",["Unternehmer ist, wer als selbstständiger Gewerbetreibender Bauarbeiten durchführt, d. h. bauliche Anlagen errichtet, ändert oder in der Nutzung ändert."]],
+["Nennen Sie die Aufgaben und Befugnisse der Bauaufsichtsbehörden.",["Sie wachen darüber, dass alle öffentlich-rechtlichen Vorschriften eingehalten werden bei:","Errichtung","Änderung","Nutzungsänderung","Beseitigung","Instandhaltung"],1],
+["Wann kann ein Bauantrag im Genehmigungsfreistellungsverfahren eingereicht werden?",["Wenn das Vorhaben dem Bebauungsplan entspricht","Wenn es kein Sonderbau ist","Wenn die Erschließung gesichert ist","Wenn keine Genehmigung erforderlich ist"],1],
+["Wie lange gilt ein Vorbescheid?",["3 Jahre"]],
+["Wie geht man bei der Auftragsbeschaffung über öffentliche Ausschreibungen vor?",["1. Ausschreibungsunterlagen anfordern","2. Technische und vertragliche Inhalte prüfen","3. Wirtschaftlichkeitsbetrachtung durchführen","4. Entscheidung ja/nein","5. Angebot ausarbeiten und ggf. einreichen: Baustelle besichtigen, bei Unklarheiten im LV beim Bauherrn nachfragen, Preisanfrage bei Lieferanten, Preisermittlung mit Kalkulation und Dokumentation, Preisentscheidung, Angebot fertigstellen, Angebot einreichen","6. Submission abwarten (Angebotseröffnung, damit keine Preisabsprachen möglich sind)","7. Konkurrenzangebote registrieren"]],
+["Nennen Sie zwei Möglichkeiten der Gewährleistung.",["Bauvertrag nach VOB: 4 Jahre","Bauvertrag nach BGB: 5 Jahre"],1],
+["Nennen Sie drei Planungstechniken für Bauablaufpläne.",["Balkenplan","Geschwindigkeitsplan","Netzplantechnik"],1],
+["Ein Netzplan ist die grafische Darstellung des logischen Ablaufs eines Projekts. Wie wird die Netzplantechnik nach DIN 69900 unterschieden?",["Vorgangspfeil-Netzplan","Vorgangsknoten-Netzplan","Ereignisknoten-Netzplan"],1],
+["Welche Möglichkeiten bietet die Netzplantechnik?",["Realistische End- und Zwischentermine ermitteln","Zeitkritische Vorgänge identifizieren","Drohende Terminverschiebungen rechtzeitig erkennen","Komplizierte Abhängigkeiten im Projektablauf darstellen"],1],
+["Was ist eine Vorgangsliste?",["Eine Liste, in der die Vorgänge nach aufsteigenden Nummern zusammengestellt sind.","Sie gehört zu jedem Ablaufplan, für Netzpläne ist sie zwingend erforderlich."]],
+["Was gehört zu den Inhalten des Bautagebuchs?",["Objekt (z. B. Einfamilienhaus), Blattnummer","Wetter","Ausführende Firma, Gewerk","Anzahl der Handwerker je Firma mit Stundenangaben","Eingesetzte Baugeräte/-maschinen","Vertragliche Leistungen bezogen auf das LV mit Mengen","Außervertragliche Leistungen","Verwendete Materialien, Lieferungen von Baustoffen","Besondere Vorkommnisse (Behinderungen, Schäden, Unfälle)","Ergebnisse von Besprechungen, Unterschriften der Beteiligten","Einbau- und Betriebsanleitungen","Dokumentation von Mängeln","Pläne mit Index"],1],
+["Was sind zulässige Beweismittel vor Gericht?",["Bautagebuch","Fotos/Videos","Lieferscheine","Zeugen","Berichte","Skizzen"],1],
+["Was muss vor Baubeginn beachtet werden?",["Prüfen, ob das Vorhaben verfahrensfrei ist oder eine Baugenehmigung benötigt wird."]],
+["Was muss beachtet werden, wenn für das Vorhaben ein Bauantrag erforderlich ist?",["Standsicherheitsnachweis und Brandschutznachweis müssen vorliegen.","Mindestens 1 Woche vor Baubeginn muss die Baubeginnsanzeige eingereicht werden.","Ist das genehmigungspflichtige Bauvorhaben länger als 6 Monate unterbrochen, muss die Wiederaufnahme 1 Woche vorher schriftlich angezeigt werden."],1],
+["Wann ist die Baugenehmigung erloschen?",["Wenn nicht innerhalb von 4 Jahren nach Erteilung mit dem Bau begonnen wird.","Oder wenn die Baustelle 4 Jahre unterbrochen wird."],1],
+["Was muss man während der Bauphase beachten?",["Baukontrollen durch die Bauaufsichtsbehörden sind jederzeit möglich, auch bei verfahrensfreien Vorhaben."]],
+["Welche Unterlagen müssen bei genehmigungspflichtigen Vorhaben auf der Baustelle sein?",["Baugenehmigung","Bauvorlagen","Bautechnische Nachweise","Bescheinigung von Prüfsachverständigen","Bautafel"],1],
+["Was muss bei genehmigungspflichtigen Vorhaben vor der Nutzung beachtet werden?",["Die Mitteilung über die Aufnahme der Nutzung muss mindestens 2 Wochen vorher eingereicht werden."]],
+["Kann man von den Eingabeplänen abweichen?",["Ja, es muss jedoch ein Tekturplan erstellt werden, bevor die Arbeit fortgesetzt wird."]],
+["Was passiert, wenn man ohne Erlaubnis von Eingabeplänen/Vorschriften abweicht?",["Baueinstellung","Beseitigung des bereits Erbauten","Geldbußen"],1],
+["Welche Unterlagen werden benötigt, um einen Bauantrag einzureichen?",["Antragsformular","Lageplan","Bauzeichnungen","Baubeschreibung","Entwässerungsplan","Erschließung","Wasserversorgung"],1],
+["Welche zusätzlichen Unterlagen können für einen Bauantrag benötigt werden?",["Abstandsflächenübernahmeerklärung","Abweichungsantrag","Freiflächengestaltungsplan","Baumbestandserklärung"],1],
+["Von wem muss die Bauvorlage mit geplant und unterschrieben sein?",["Vom Entwurfsverfasser nach Art. 51 BayBO."]],
+["Schildern Sie einen strukturierten Bauablauf.",["1. Erstgespräch","2. Entwurf","3. Kostenschätzung","4. Vorentwurf","5. Bauvorlage/Genehmigung","6. Bauzeitenplan","7. Werkplan","8. Mengenermittlung/Angebotserstellung","9. Fertigstellung ankündigen","10. Abnahme","11. Rechnung","12. Nutzungsaufnahme","13. Bezahlung durch den Kunden"]],
+["Welche Möglichkeiten hat ein Chef außerhalb des täglichen Geschäfts, um Aufträge zu generieren?",["Mitwirkung bei Vereinen","Verbandsfunktionen im Baubereich","Kontakte zu Auftragsmittlern (Architekten, Ingenieure, Steuerberater, Banker)","Kontakt zu Partnern (Nachunternehmer) und Mitbewerbern","Kontakt zur Presse"],1],
+["Nennen Sie Behörden, die am Bau beteiligt sind.",["BG (Berufsgenossenschaft)","Gewerbeaufsicht","Naturschutz","Polizei","Zoll","Denkmalschutz"],1],
+["Nennen Sie Darstellungsmöglichkeiten für die Ablaufplanung.",["Balkenplan","Zeit-Weg-Diagramm","Knotennetzplan"],1],
+["Was geschieht nach der Abnahme nach VOB/B §12?",["Beweislastumkehr gegenüber dem Bauherrn","Beginn der Gewährleistung","Gefahrenübergang auf den Bauherrn"],1],
+["Nennen Sie die Arten der Ausschreibung nach VOB/A §3 Abschnitt 1.",["Öffentliche Ausschreibung","Beschränkte Ausschreibung","Freihändige Ausschreibung"],1],
+["Wer sind die Überwacher der Bauausführung neben dem Bauleiter?",["Bauaufsichtsbehörden","BG (Berufsgenossenschaft)","Gewerbeaufsichtsamt","TÜV"],1],
+["Was ist der Unterschied zwischen Generalunternehmer und Generalübernehmer?",["<b>Generalunternehmer:</b> übernimmt die gesamte Bauausführung oder einen großen Teil davon.","<b>Generalübernehmer:</b> gibt alle Bauleistungen an Nachunternehmer weiter und übernimmt selbst die Koordination."]],
+["Was ist ein Totalunternehmer?",["Ein Unternehmen, das Planung, Ausführung, Finanzierung und Grundstücksuche übernimmt."]],
+["Beschreiben Sie eine funktionale Leistungsbeschreibung.",["Es wird ein Ziel definiert, aber der Weg dorthin nicht beschrieben.","Sie erfordert einen hohen Detailgrad der Ausschreibung."],1],
+["Wie lautet der Fachbegriff für eine Handwerkskooperation?",["Bau-ARGE (Arbeitsgemeinschaft)"]],
+["Nennen Sie die Inhalte der Vergabeunterlagen (Verdingungsunterlagen).",["Anschreiben","Bewerbungsbedingungen","Vertragsunterlagen","Aufforderung zur Bekanntgabe von Nachunternehmern","Allgemeine Vertragsbedingungen","Technische Vertragsbedingungen","Leistungsbeschreibung"],1],
+["Welche Vertragsbedingungen gelten bei privaten Bauherren?",["Das Bürgerliche Gesetzbuch (BGB), oder, falls vereinbart, die VOB."]]
+]},{id:'baustoffkunde',name:'Baustoffkunde',removed:[24],cards:[
+['[WDVS] Was ist beim Einbau von EPS-Dämmstoffen für WDV-Systeme zu beachten? Wann sind Brandschutzmaßnahmen gegen Raumbrand erforderlich?',['Abhängig von der Gebäudeklasse (1–3 nicht nötig)','Abhängig von der Dämmstoffstärke','Ab Dämmstoffstärke > 10 cm sind Brandriegel erforderlich'],1],
+['[WDVS] Welche Eigenschaften haben Brandriegel?',['20 cm Höhe','Mineralischer Klebemörtel vollflächig aufgetragen','Dübel mit Spreizelementen aus Stahl','Schmelzpunkt > 1000 °C, Rohdichte 60–100 kg/m³','Oberhalb der Fenster, seitlicher Überstand 30 cm','Umlaufend, wenn die Fenstermontage in Dämmebene liegt','Umlaufender Brandriegel je Geschoss'],1],
+['[Dämmstoffe] Nennen Sie 5 normgerechte Kennzeichnungen auf Dämmstoffverpackungen.',['CE-Kennzeichnung (Hersteller)','DIN-Norm','WLS (WLG)','Abmessungen','Herstellerdaten, Herstellwerk','Brandverhalten nach DIN 4102 (z. B. A1, B1)','Anwendungstyp'],1],
+['[Dämmstoffe] Beschreiben Sie die Kurzbezeichnungen PW, PB, WAP, WZ, DAD, DZ.',['<b>PW:</b> Perimeter-Wand, außenliegende Dämmung von Wänden gegen Erdreich (vor der Abdichtung)','<b>PB:</b> Perimeter-Bodenplatte, außenliegende Dämmung unter der Bodenplatte','<b>WAP:</b> Wand außen unter Putz','<b>WZ:</b> Wand zweischalig (Kerndämmung)','<b>DAD:</b> Dach/Decke außen unter Deckung, witterungsgeschützt','<b>DZ:</b> Zwischensparrendämmung'],1],
+['[Dämmstoffe] Was bedeuten DEO und DES?',['<b>DEO:</b> Dach/Decke innen, unter Estrich, ohne Anforderung an Schallschutz','<b>DES:</b> Dach/Decke innen, unter Estrich, mit Anforderung an Schallschutz']],
+['[Dämmstoffe] Was bedeutet WLS, und was heißt WLS 035?',['WLS = Wärmeleitfähigkeitsstufe','WLS 035: λ = 0,035 W/(m·K)']],
+['[Dämmstoffe] Entschlüsseln Sie: DIN 18164 – PUR – P – WAP – 025 – B2 – 100',['PUR = Polyurethan-Hartschaum','P = Lieferform Platte','WAP = Wärmedämmung unter Putz','025 = Wärmeleitfähigkeitsstufe','B2 = Baustoffklasse (Brandverhalten nach DIN 4102)','100 = Dämmstoffdicke'],1],
+['[Dämmstoffe] Wie teilt DIN 4102 das Brandverhalten ein?',['A1 und A2: nicht brennbare Baustoffe','B1 bis B3: brennbare Baustoffe']],
+['[Estrich] Nennen Sie die Estricharten nach Bindemitteln mit Kurzzeichen.',['CT: Zementestrich','MA: Magnesiaestrich','CA: Calciumsulfatestrich','AS: Gussasphaltestrich','SR: Kunstharzestrich'],1],
+['[Estrich] Nennen Sie die Estrichkonstruktionen.',['<b>Verbundestrich (V):</b> vollflächig fest mit dem Untergrund verbunden, Nass-in-nass-Verfahren, Ausgleichsschicht bei Kabeln/Rohren','<b>Estrich auf Trennschicht (T):</b> durch Pappe/Folie vom Untergrund getrennt, z. B. auf problematischen Untergründen','<b>Schwimmender Estrich (S):</b> auf Dämmschicht, nicht mit angrenzenden Bauteilen verbunden, Randdämmstreifen, gut für Trittschallschutz']],
+['[Estrich] Magnesiaestrich (MA): Vor- und Nachteile?',['Vorteile: antistatisch, fugenlos auch großflächig, sehr robust, sehr leicht, gute Schalldämmung','Nachteile: sehr feuchtigkeitsempfindlich, reagiert aggressiv auf Metalle'],1],
+['[Estrich] Gussasphaltestrich (AS): Vor- und Nachteile?',['Vorteile: kurze Einbauzeit, gilt als Abdichtung, feuchtigkeitsunempfindlich, wasserfrei, guter Brandschutz, gute Trittschalldämmung, geringe Einbauhöhe','Nachteile: hochpreisig, Einbautemperatur 200–230 °C, muss heiß transportiert werden'],1],
+['[Estrich] Kunstharzestrich (SR): Vor- und Nachteile?',['Vorteile: hohe Belastbarkeit, chemikalienunempfindlich, flexibel, rasches Aushärten, wasserbeständig','Nachteile: hochpreisig, bei der Verarbeitung vor Nässe schützen, gesundheitsgefährdende Härtemittel'],1],
+['[Estrich] Calciumsulfatestrich (CA): Vor- und Nachteile?',['Vorteile: gute Zug- und Druckfestigkeit, als Heizestrich verwendbar, nicht brennbar, hohe Biegsamkeit, fugenlos gut verlegbar','Nachteile: feuchtigkeitsempfindlich, nach ca. 1 Monat voll belastbar'],1],
+['[Estrich] Zementestrich (CT): Vor- und Nachteile?',['Vorteile: Einsatz in Nassräumen, feuchtigkeitsbeständig, frostbeständig, innen und außen (Garagen)','Nachteile: sehr hohe Trocknungszeit (20–30 Tage bis unter 2 % Feuchte), Rissgefahr durch hohen Schwund, Wölbung bei einseitiger Trocknung, max. 40 m² Fläche ohne Fuge'],1],
+['[Estrich] Entschlüsseln Sie: Estrich DIN 18560 – CT – F4 – S70 H45',['CT = Zementestrich','F4 = Biegezugfestigkeitsklasse 4 N/mm²','S = schwimmend eingebaut','70 = Dicke der Estrichschicht in mm','H = Heizestrich','45 = Überdeckung über den Heizrohren'],1],
+['[Estrich] Entschlüsseln Sie: Estrich DIN 18560 – CT – C30 – F5 – A15 – V25',['CT = Zementestrich','C30 = Druckfestigkeit 30 N/mm²','F5 = Biegezugfestigkeitsklasse 5 N/mm²','A15 = Verschleißwiderstandsklasse','V = Verbundestrich','25 = Nenndicke in mm'],1],
+['[Estrich] Entschlüsseln Sie: Estrich DIN 18560 – CA – F7 – T35',['CA = Calciumsulfatestrich','F7 = Biegezugfestigkeitsklasse 7 N/mm²','T = Konstruktion auf Trennlage','35 = Dicke der Estrichschicht in mm'],1],
+['[Estrich] Welche Bauarten gibt es bei Heizestrichen (DIN 18560-2)?',['<b>Bauart A:</b> Heizelemente im Estrich, Abstand max. 50 mm','<b>Bauart B:</b> Heizelemente innerhalb der profilierten Dämmschicht','<b>Bauart C:</b> Heizelemente innerhalb der Ausgleichsschicht','Heizprotokoll dokumentiert den Aufheizvorgang']],
+['[Estrich] Wie läuft die CM-Messung (Calciumcarbid-Methode) beim Estrich ab?',['1. Durchschnittsprobe entnehmen, in PE-Beutel füllen','2. Probe in der Schale so weit zerkleinern, dass sie ins CM-Gerät passt','3. Probe in einen weiteren PE-Beutel umfüllen (homogenisieren)','4. Einwaage: Calciumsulfatestrich 100 g, Magnesia- und Zementestrich je 50 g','5. Prüfgut und Stahlkugeln ins CM-Gerät füllen','6. Gerät schräg halten, Calciumcarbid-Ampulle einfüllen, verschließen','7. Kräftig schütteln, bis das Manometer ansteigt (ca. 2 min)','8. Nach 5 min erneut 1 min schütteln','9. Nach 10 min nochmal ca. 10 s schütteln, Wert ablesen','10. Prüfgutkontrolle: nicht vollständig zerkleinert = Ergebnis verwerfen, Messung wiederholen']],
+['[Estrich] Welcher Restfeuchtegehalt ist für die Belegreife zulässig?',['Zementestrich ≤ 2,0 CM-% (beheizt ≤ 1,8 CM-%)','Calciumsulfatestrich (beheizt und unbeheizt) ≤ 0,5 CM-%','Magnesiaestrich: Grenzwerte vom Hersteller'],1],
+['[Holzschutz] Nennen Sie 3 Beispiele für konstruktiven Holzschutz.',['Dachüberstände vergrößern','Abdeckung mit Blechen bzw. Blechfassaden','Hinterlüftung','Materialanpassung (Lärche, Eiche, Kiefer, Douglasie, Esche)','Keine horizontalen Flächen schaffen','Spritzwasserbereich schaffen (30 cm)'],1],
+['[Holzschutz] Nennen Sie Holzschädlinge für Frisch- und Trockenholz.',['<b>Frischholz:</b> Borkenkäfer, Holzwespe, Scheibenbock','<b>Trockenholz:</b> Hausbock, Nagelkäfer, Brauner Splintholzkäfer']],
+['[Holzschutz] Welche Fehler können beim Bauholz auftreten? (4)',['Astigkeit','Drehwuchs','Trocknungs-/Schwindrisse','Stern- und Kernrisse','Einseitiger Wuchs','Verfärbungen'],1],
+['[Mauerwerk] Entschlüsseln Sie: DIN 105 MZ 20 – 2,0 – NF',['DIN 105 = Ziegelnorm','MZ = Vollziegel','20 = Druckfestigkeit in N/mm²','2,0 = Rohdichte in kg/dm³','NF = Normalformat 240 × 115 × 71 mm'],1],
+['[Mauerwerk] Entschlüsseln Sie: Ziegel DIN 105 – PHLz – B – 8 – 0,8 – 10 DF – 300',['PHLz = Planhochlochziegel','B = Lochung B','8 = Druckfestigkeitsklasse 8 N/mm²','0,8 = Rohdichte kg/dm³','10 DF = Format','300 = Breite in mm'],1],
+['[Mauerwerk] Nennen Sie Verfahren der nachträglichen Horizontalabdichtung.',['Schleierinjektion / Injektionsverfahren','Blechrammverfahren (1,5 mm starkes Blech, kein Schneiden nötig)','Mauersägeverfahren','Maueraustauschverfahren','Elektroosmoseverfahren','Zementsuspension'],1],
+['[Mauerwerk] Woraus besteht ein Mörtelpad?',['Trockenmörtel (Leichtbettmörtel)','Glasfasergewebe als Trägereinlage','Wasserlöslicher Schmelzkleber','Mörtelgruppe M10'],1],
+['[Mauerwerk] Nennen Sie 5 Vorteile der Mörtelpads.',['Zeitvorteil bei Vor- und Nachbereitung','Leicht verständliche Verarbeitung','Keine zusätzlichen Arbeitsgeräte nötig','Hohe Sauberkeit auf der Baustelle','Vollflächige Deckelung sicher','Körperliche Belastung sinkt (keine schweren Säcke)'],1],
+['[Beton] Nennen Sie die Expositionsklassen X0, XC, XD, XM.',['X0: keine Korrosions- und Angriffsgefahr','XC: Korrosionsgefahr durch Karbonatisierung','XD: Korrosionsgefahr durch Chloride (Taumittel)','XM: Angriff auf den Beton durch Verschleiß','Außerdem: XS Chloride aus Meerwasser, XF Frost, XA chemischer Angriff'],1],
+['[Beton] Was bedeutet der W/Z-Wert, und was passiert, wenn er zu hoch ist?',['Verhältnis von Wasser zu Zement (nach Gewicht)','Richtwerte: 0,4 sehr gut, 0,6 maximal','Geringere Druckfestigkeit durch zurückbleibende Hohlräume','Gefahr des Blutens und der Entmischung','Höhere Wasserdurchlässigkeit','Mehr Schwinden und Rissbildung'],1],
+['[Beton] Erläutern Sie Zementleim, Zementstein und Hydration.',['<b>Zementleim:</b> Wasser und Zement im frischen Zustand','<b>Zementstein:</b> erhärteter Zementleim','<b>Hydration:</b> chemische Reaktion zwischen Zement und Anmachwasser, dabei entsteht Calciumhydroxid (verantwortlich für die Alkalität) und Wärme']],
+['[Beton] Welche Zementarten unterscheidet DIN EN 197-1?',['CEM I: Portlandzement','CEM II: Portlandkompositzement','CEM III: Hochofenzement','CEM IV: Puzzolanzement','CEM V: Kompositzement'],1],
+['[Beton] Wie ist eine Zementbezeichnung aufgebaut? Beispiel: Portlandzement EN 197-1 – CEM I 42,5 R',['Zementart, Normbezug, Kurzzeichen, Festigkeitsklasse, Anfangsfestigkeit','Festigkeitsklassen: 22,5; 32,5; 42,5; 52,5','L = niedrige, N = normale, R = hohe Anfangsfestigkeit (Rapid)']],
+['[Beton] Nennen Sie Hauptbestandteile von Zement.',['Kalk(stein)','Hüttensand','Puzzolane','Flugasche'],1],
+['[Beton] Betonzusatzmittel und Betonzusatzstoffe: Unterschied und Beispiele?',['<b>Zusatzmittel:</b> flüssig, bei der Zusammensetzung nicht zu berücksichtigen (Beschleuniger, Verzögerer, Fließmittel, Luftporenbildner)','<b>Zusatzstoffe:</b> pulverförmig, bei der Zusammensetzung zu berücksichtigen (Farbmittel, Silikastaub, Fasern, Trass)','Fließmittel erhöhen die Konsistenz, ohne den W/Z-Wert zu verschlechtern']],
+['[Beton] Wie läuft der Verdichtungsversuch zur Konsistenzklasse ab?',['Prüfkörper (20 × 20 × 40 cm) mit Beton füllen, Oberfläche abstreifen','Mit Rütteltisch verdichten','Vierseitig Differenz zwischen Behälteroberkante und Beton messen und mitteln','Verdichtungsmaß C = h / (h – s)']],
+['[Beton] Wie läuft der Ausbreitversuch ab?',['1. Alles leicht annässen','2. Behälter halb füllen, leicht verdichten, ganz füllen, nochmal verdichten, abziehen','3. Behälter in einer Drehung langsam nach oben ziehen','4. Tisch sachte an die Markierung heben und fallen lassen','5. 15-mal wiederholen, Ausbreitmaß messen, Konsistenz anhand der Tabelle bestimmen'],1],
+['[Beton] Welche Möglichkeiten der Betonnachbehandlung gibt es, und was passiert bei mangelnder Nachbehandlung?',['Im Winter dämmen, im Sommer mit Wasser besprühen, in der Schalung belassen, mit Folien oder wasserspeichernden Matten abdecken, flüssige Nachbehandlungsmittel','Mangelhaft: erhöhtes Schwinden und Risse, geringerer Frostwiderstand, schlechtere Druckfestigkeitsentwicklung, Betondeckung kann sich reduzieren']],
+['[Beton] Wie entsteht Betonkrebs?',['Alkali-Kieselsäure-Reaktion: Gesteinskörnungen mit Opalsandstein und Flint reagieren','Zerstört den Beton, typisch ist ein polygonales Rissmuster','pH-Wert über 12,6–13']],
+['[Beton] Welche Informationen enthält ein Beton-Lieferschein?',['Konsistenzklasse','Expositionsklasse','Betongüte (Festigkeitsklasse)','Bauteil','Zugabe von Zusatzstoffen','W/Z-Wert','Lieferfahrzeug und Anlieferung'],1],
+['[Betoninstandsetzung] Welche Regelwerke sind maßgebend für die Instandsetzung von Beton und Stahlbeton?',['Rili-SIB, Richtlinie zum Schutz und zur Instandsetzung von Betonbauteilen (Herausgeber: DAfStB)','VOB/C DIN 18349','ZTV-ING (Zusätzliche Technische Vertragsbedingungen und Richtlinien für Ingenieurbauten)'],1],
+['[Betoninstandsetzung] Was ist bei der Begutachtung des Ausgangszustands vor der Sanierung zu beachten?',['Druck- und Zugfestigkeit','Fehlstellen: Kiesnester, Risse, Hohlstellen, Abplatzungen','Nachbehandlungsmittel, Karbonatisierung, Chloridgehalt','Bewuchs, Ablagerungen, Beschichtungsreste','Bewehrung, Feuchte'],1],
+['[Betoninstandsetzung] Welche Anforderungen werden bei Oberflächenschutz und Betonersatz an den Untergrund gestellt?',['Alter: mind. 4 Wochen','Druckfestigkeit: mind. C20/25','Trennschichten: frei, nicht abmehlend oder absandend','Fehlstellen erkennen, Rauheit beachten','Abreißfestigkeit: mind. 1,0 N/mm²','Feuchte: äußere 20 mm nicht über 4 %','Temperatur: mind. 8 °C bei Harzprodukten, mind. 3 °C über dem Taupunkt','Bauteilform: gefast oder gerundet','Ausbruchufer 45°, Bewehrung komplett freilegen, Rostprodukte entfernen','Chloridgehalt: Stahlbeton 0,5 %, Spannbeton 0,2 % des Zementgewichts'],1],
+['[Betoninstandsetzung] Welchen Feuchteanteil darf der Untergrund nicht überschreiten, und welche Temperaturen gelten?',['Feuchte: 4 % (bei 2 cm Tiefe)','Keine Arbeiten unter dem Taupunkt, Bauteiltemperatur mind. 3 K über Taupunkt','Max. 25 °C bei Hydrophobierungen','Max. 30 °C bei lösemittelhaltigen Oberflächenschutzsystemen','Max. 40 °C bei Reaktionsharz','Günstigste Temperatur: 15–25 °C'],1],
+['[Betoninstandsetzung] Nennen Sie 5 Prüfverfahren, um die Anforderungen an den Saniergrund zu prüfen.',['Qualitative Beurteilung: erster Eindruck','Wasseraufnahme: Verfahren nach Karsten','Rauheit: Sandflächenverfahren (mittlere Rautiefe)','Druckfestigkeit: Rückprallhammer nach Schmidt','Oberflächenzugfestigkeit','Feuchte: CM-Messverfahren','Betondeckung','Karbonatisierungstiefe','Chloridgehalt: Bohrmehlprobe'],1],
+['[Betoninstandsetzung] Wie läuft eine Feuchtemessung mit dem CM-Gerät am Bauwerk ab?',['Bauwerksstücke aus bis zu 2 cm Tiefe in der Mörserschale zerkleinern','Absieben und wiegen','Baustoff und Calciumcarbid-Ampulle in die Druckflasche geben, Stahlkugeln zugeben, Manometer aufsetzen','Schütteln, bis die Ampulle zerbricht','Die Reaktion erhöht den Druck in der Flasche','Der Druck zeigt die Restfeuchte des Baustoffs an'],1],
+['[Betoninstandsetzung] Erklären Sie die Karbonatisierung.',['Der pH-Wert des Betons sinkt von ca. 12,5 auf ca. 8','Im nicht karbonatisierten Beton schützt eine Passivschicht den Stahl vor Korrosion','Unter pH 9,5 geht der Korrosionsschutz verloren (Depassivierung)','Dann kann die Bewehrung unter bestimmten Voraussetzungen korrodieren'],1],
+['[Betoninstandsetzung] Wie bestimmt man die Karbonatisierungstiefe?',['Bohrkern spalten und mit Indikatorflüssigkeit besprühen','Indikator: alkoholische Lösung mit Phenolphthalein oder Thymolphthalein','Ab pH 10 färbt sich der Indikator, so wird der nicht karbonatisierte Bereich sichtbar','Bereiche ohne Farbumschlag sind bereits karbonatisiert'],1],
+['[Betoninstandsetzung] Wie wird der Chloridgehalt gemessen?',['Mit Saugbohrer Bohrmehl entnehmen','Schichtweise abpacken, Abstände ca. 10–20 mm','Vor dem Bohren alle Werkzeuge gut säubern'],1],
+['[Betoninstandsetzung] Nennen Sie 5 Verfahren, um den Untergrund für die Betonverbesserung vorzubereiten.',['Stemmen','Strahlen, Feinstrahlen','Schleuderstrahlen','Wasser-, Druckwasser-, Hochdruckwasserstrahlen','Flammstrahlen','Fräsen','Schleifen, Nadeln','Entstauben','Trocknen, danach schützen'],1],
+['[Mauerwerksbau] Nennen Sie die Aufgaben von Wänden.',['Abgrenzung von Räumen','Gewährleistung der Standsicherheit','Aufnahme und Abtragung von Lasten','Wärme-, Schall- und Brandschutz','Wand = Bauteil mit Grundfläche ≥ 1000 cm²'],1],
+['[Mauerwerksbau] Welche Anforderungen gelten für tragende Wände?',['Beanspruchung hauptsächlich auf Druck','Aufnahme von Eigenlast, Deckenlast, Windlast, Nutzlast','Wanddicke mind. 11,5 cm','Pfeiler und aussteifende Wände gelten auch als tragend'],1],
+['[Mauerwerksbau] Was ist eine aussteifende Wand?',['Wird zur Aussteifung (Knickschutz) tragender Wände benötigt','Wirksame Länge: 1/5 der lichten Geschosshöhe','Dicke: 1/3 der auszusteifenden Wand, mind. 11,5 cm']],
+['[Mauerwerksbau] Welche Anforderungen haben Brandwände?',['Verhindern im Notfall einen Feuerüberschlag zum Nachbargebäude','Verlieren Standfestigkeit und Tragfähigkeit nicht','Nicht brennbare Baustoffe A1 oder A2','§ 28 BayBO: innere und äußere Brandwände','30 cm über die Bedachung führen oder mit beidseitig 50 cm auskragender feuerbeständiger Platte abschließen'],1],
+['[Mauerwerksbau] Nennen Sie die 4 Arten zweischaligen Mauerwerks.',['Mit Putzschicht','Mit Luftschicht','Mit Luftschicht und Dämmung','Mit Kerndämmung'],1],
+['[Mauerwerksbau] Welche Schadensarten gibt es an Sichtmauerwerk?',['<b>Physikalisch:</b> Frost, Rost durch Metalleinbauteile, Spannungsschäden','<b>Chemisch:</b> Salzschäden (Streusalz, Erdreich, Nitrate), saurer Regen','<b>Biologisch:</b> Algen, Moos, Flechten, Wurzeldruck, tierische Ausscheidungen']],
+['[Mauerwerksbau] Beschreiben Sie die Herstellung von Mauerziegeln.',['Ton und Lehm mit Sand abmagern, zerkleinern, reinigen, mischen','Strangpressverfahren','Trocknung bei ca. 100 °C','Brennen bei 900–1200 °C (Sinterung) im Tunnelofen','Baustoffklasse A1 nach DIN 4102'],1],
+['[Mauerwerksbau] Beschreiben Sie die Herstellung von KS-Steinen.',['Kalk, Wasser, Quarzsand mischen','Lagern, bis der Kalk gelöscht ist','Zu Rohlingen pressen','Im Autoklaven bei ca. 220 °C Dampfdruck härten (Calcium-Silicat-Hydrat)'],1],
+['[Mauerwerksbau] Beschreiben Sie die Herstellung von Porenbetonsteinen.',['Gemahlener Quarzsand, Zement, Kalk, Wasser, Aluminiumpulver als Porenbildner','In Formen gießen, Treibgas (Wasserstoff) bläht auf','Rohblock mit Stahldrähten schneiden','Im Autoklaven dampfgehärtet'],1],
+['[Mauerwerksbau] Beschreiben Sie die Herstellung von Leichtbetonsteinen.',['Bims, Vulkanschlacke, Ziegelsplitt mit Zement und Wasser','In Formen einbringen, auf Rütteltischen verdichten','Weiter aushärten oder dampfgehärtet'],1],
+['[Mauerwerksbau] Nennen Sie die drei Mörtelarten und die Bindemittel.',['NM Normalmauermörtel, LM Leichtmauermörtel, DM Dünnbettmörtel','Bindemittel: Luftkalk (erhärtet nur an der Luft), hydraulischer Kalk (auch unter Wasser), Zement']],
+['[Mauerwerksbau] Unterschied zwischen Zusatzmitteln und Zusatzstoffen bei Mörtel?',['<b>Zusatzmittel:</b> meist flüssig (Luftporenbildner, Verflüssiger, Dichtungsmittel, Verzögerer)','<b>Zusatzstoffe:</b> meist pulverförmig, verändern Eigenschaften, Ergiebigkeit oder Farbe']],
+['[Mauerwerksbau] Welche Mörtellieferformen gibt es?',['<b>Baustellenmörtel:</b> auf der Baustelle gemischt','<b>Nassmörtel:</b> im Werk gemischt, mit Verzögerer bis zu 36 h verarbeitbar','<b>Kalk-Sand-Werk-Vormörtel:</b> im Werk vorgemischt, auf der Baustelle ergänzt (z. B. hydraulischer Kalk)','<b>Trockenmörtel:</b> Sack- oder Silo-Ware, nur der Wasseranteil lässt sich korrigieren']],
+['[Putz] Welche Anforderungen soll ein Putzgrund erfüllen?',['Sauber, trocken, einheitlich','Saugfähig, rau','Tragfähig und fest','Maßgerecht, frostfrei'],1],
+['[Putz] Woraus bestehen mineralische Putzmörtel, und wie werden sie eingeteilt?',['Mineralisches Bindemittel, Gesteinskörnung, Wasser, Zusatzstoffe/-mittel','P1: Luftkalk-, Wasserkalk-, hydraulischer Kalkmörtel','P2: Kalkzementmörtel mit hochhydraulischem Kalk','P3: Zementmörtel','P4: Gipsmörtel']],
+['[Putz] Woraus bestehen Putze mit organischen Bindemitteln?',['Organische Bindemittel (Kunstharz, Dispersionen, Silikate, Silikone, Acrylate)','Gesteinskörnung','Zusatzstoffe und Zusatzmittel']],
+['[Putz] Aufgaben von Innenputz und Außenputz?',['<b>Innen:</b> ebener Untergrund für Beschichtungen, Raumklimaregelung durch Feuchteaufnahme/-abgabe, abriebfest','<b>Außen:</b> Gestaltung, Regen- und Schlagregenschutz, Schutz vor Verschmutzung und Witterung, nimmt thermische Schwankungen auf, wasserdampfdurchlässig']],
+['[Putz] Was gilt für Sockelputz, und wie baut man Putzsysteme auf?',['Sockelputz 30 cm über Geländeoberkante ziehen','Putzgruppen P2 und P3 verwenden','Putzsysteme nach DIN V 18550, von hart nach weich aufbauen']],
+['[Putz] Funktion eines Sanierputzes?',['Gelöste Salze aus dem feuchten Mauerwerk wandern kapillar in den Putz','Durch Kristallisation bleiben die Salze im Putz','Feuchtigkeit trocknet durch hohe Wasserdampfdurchlässigkeit aus (Opferputz)']],
+['[Putz] Aufgaben eines Putzträgers und Arten?',['Entkoppeln und Überbrücken nicht putzfähiger Untergründe','Rippenstreckmetall','Drahtgittergewebe','Mehrschichtplatten','Zementfaserplatten'],1],
+['[Gründung] Nennen Sie die Gründungsarten.',['<b>Flachgründung:</b> Einzelfundament, Streifenfundament, Fundamentplatte','<b>Tiefgründung:</b> Pfeilergründung, Pfahlgründung, Druckluftgründung, Schwimmkastengründung']],
+['[Gründung] Wie kann man den Baugrund verbessern, und was ist die Aufgabe des Fundaments?',['Bodenaustausch, Tiefengründung, Bodeninjektion','Fundament gewährleistet die Standfestigkeit des Bauwerks']],
+['[Gründung] Beschreiben Sie die Geotechnischen Kategorien GK1 bis GK3.',['GK1: geringe Lasten, setzungsunempfindliche Tragwerke','GK2: übliche Lasten, Tragwerk kann unterschiedliche Verformungen aufnehmen','GK3: hohe Lasten, setzungsempfindliches Tragwerk'],1],
+['[Sonstiges] Was bedeutet WTA, und welche Restfeuchte gilt bei Fachwerk?',['WTA = Wissenschaftlich-Technische Arbeitsgemeinschaft für Bauwerkserhaltung und Denkmalpflege','Restfeuchte Fachwerk: 16–20 %']]
+]},{id:'bauphysik',name:'Bauphysik',cards:[
+['[Schallschutz] Welche Schallübertragungswege von Luftschall im Gebäude gibt es?',['<b>Dd:</b> direkt durch das trennende Bauteil (Trennwand, Decke)','<b>Ff:</b> Flankenübertragung über angrenzende Bauteile','<b>Fd:</b> von der flankierenden Wand über die Trennfläche','<b>Df:</b> von der Trennfläche über die Längswände']],
+['[Schallschutz] Was beschreibt das bewertete Schalldämm-Maß R\'w?',['Das Bau-Schalldämm-Maß: Luftschalldämmung einschließlich Flanken- bzw. Nebenwegsübertragung','Im Gegensatz zum Labor-Schalldämm-Maß Rw, bei dem der Schall nur durch das geprüfte Bauteil übertragen wird']],
+['[Schallschutz] Welcher Zusammenhang besteht zwischen Flächengewicht eines einschaligen Bauteils und Luftschalldämmung?',['Einschalige Bauteile schwingen als Ganzes (z. B. Ziegelwand mit Putz)','Je größer das Flächengewicht, desto besser die Luftschalldämmung','Große Hohlräume verringern die Dämmung, kleine verbessern sie','Beispiel: Porenbeton dämmt besser, als es sein Flächengewicht erwarten lässt'],1],
+['[Schallschutz] Erläutern Sie die Begriffe biegeweich und biegesteif.',['Bauteile mit einer Grenzfrequenz über 2000 Hz sind biegeweich, die übrigen biegesteif.']],
+['[Schallschutz] Wie lässt sich die Luftschalldämmung einschaliger Bauteile nachträglich verbessern?',['Durch eine biegeweiche Vorsatzschale','Ohne oder mit federnder Verbindung der Schalen: bis ca. 15 dB','Mit starrer Verbindung der Schalen: bis ca. 10 dB','Punktförmige Verbindungen stören weniger als linienförmige','Gipskartonplatten über Mineralfaserplatten ankleben oder auf Leisten mit weichfedernden Dämmstreifen befestigen'],1],
+['[Schallschutz] Was ist ein zweischaliges Bauteil, und welche drei Arten unterscheidet DIN 4109?',['Zwei Schichten, nicht starr verbunden, durch Luftschicht oder Dämmstoff getrennt','Gute Schalldämmung auch bei weit geringerer Masse','Arten: zwei biegesteife Schalen','biegeweiche Schale vor schwerer, biegesteifer Schale','zwei biegeweiche Schalen'],1],
+['[Schallschutz] Was versteht man unter Trittschalldämmung?',['Das Verhalten von Decken beim Durchgang von Trittschallwellen','Eine Decke mit hohem Widerstand dagegen hat eine gute Trittschalldämmung']],
+['[Schallschutz] Wie misst man den Trittschallschutz einer Decke?',['Mit einem genormten Hammerwerk']],
+['[Schallschutz] Erläutern Sie den Begriff schwimmender Estrich.',['Estrich auf einer weichfedernden Dämmschicht, von Wänden und Bauteilen elastisch getrennt','Eine der wesentlichsten Maßnahmen zur Trittschalldämmung','Verhärtet die Fugendichtungsmasse, geht ein Teil der Wirkung verloren']],
+['[Schallschutz] Wie kann die Trittschalldämmung alter Holzbalkendecken verbessert werden?',['Nötig: Verbesserung um etwa 15 dB','Schallleitung über die Balken verringern, eine Schale federnd vom Balken trennen','Dämmstreifen zwischen Lagerholz und Rohdecke, Hohlraum mit Schallschluckstoffen, Kies oder Sand füllen','Weitere: schwimmender Estrich, Aufdopplung des Belags plus Teppich','Schwimmend verlegte Holzspanplatten mit biegeweichen Beschwerungsmatten','Federnd abgehängte Verkleidung an der Deckenunterseite'],1],
+['[Schallschutz] In welchen Gesetzen und Verordnungen wird der Schallschutz geregelt?',['DIN 4109','Bundesimmissionsschutzgesetz','Baunutzungsverordnung','Landesbauordnungen','Baulärmschutzgesetz','Gewerbeordnung','VDI-Richtlinien'],1],
+['[Schallschutz] Vor welchen Immissionen soll das Bundesimmissionsschutzgesetz schützen?',['Luftverunreinigungen (Staub, Späne, Rauch, Ruß, Gerüche)','Geräusche','Erschütterungen','Licht, Wärme, Strahlungen'],1],
+['[Schallschutz] Was beinhaltet die DIN 4109 (Schallschutz im Hochbau)?',['Schallpegelwerte für bestimmte Gebäude (Wohnhäuser, Schulen, Krankenhäuser)','Quasi Gesetzeskraft: anerkannte Regeln der Technik, Mindestmaß der Anforderungen','Gefordert werden: Außenbauteile (Schutz gegen Außenlärm)','und Bauteile, die fremde Wohn- und Arbeitsbereiche trennen'],1],
+['[Schallschutz] Was ist die gesetzliche Grundlage für das Mietminderungsrecht, wenn DIN 4109 nicht eingehalten wurde?',['Das Bürgerliche Gesetzbuch (BGB)','Der Architekt haftet gegenüber dem Bauherrn, wenn DIN 4109 nicht eingehalten wurde']],
+['[Schallschutz] Gibt es unterschiedliche Trittschallanforderungen für Decken unter nicht ausgebautem Dachraum bei Ein- und Mehrfamilienhäusern?',['Ja','Einfamilienhaus: geringere Anforderungen','Mehrfamilienhaus: bei Nutzung des Dachraums (z. B. Wäschetrocknen) ausreichende Trittschalldämmung nötig']],
+['[Schallschutz] Welchen Einfluss hat die Rohdichte einer einschaligen Außenwand auf Schallschutz und Wärmeschutz?',['Luftschalldämmung wächst mit zunehmender Rohdichte','Wärmedämmung nimmt mit zunehmender Dichte ab']],
+['[Schallschutz] Welche drei Wege gibt es zum Nachweis des geforderten Schallschutzes?',['Verwendung von Decken und Wänden, die in DIN 4109 enthalten sind','Eignungsprüfung durch ein Prüfinstitut bzw. rechnerischer Nachweis','Überprüfung am fertigen Bauwerk durch Messung'],1],
+['[Schallschutz] Durch welche Deckenauflagen kann eine Trittschallminderung erreicht werden?',['Schwimmender Estrich','Schwimmender Holzfußboden','Weichfedernder Bodenbelag'],1],
+['[Schallschutz] Wie kann eine Trittschalldämmung bei Holzbalkendecken ausgeführt werden?',['<b>Über der Balkenlage:</b> schwimmender Boden auf der Balkenabdeckung, Belag mit guter Trittschalldämmung','<b>Zwischen den Balken:</b> Mineralwollematten, Schlacke oder Sand im vorhandenen Einschub','<b>Unter den Balken:</b> Unterdecke aus Gipskarton-, Span- oder Holzwolleleichtbauplatten, abgehängte Decke','Platten schwingungsfähig befestigen (Federbügel), biegeweich aber schwer (aufdoppeln, Sand, Gipskartonstreifen)','Noch besser: Unterdecke komplett von den Balken getrennt, an eigener Tragkonstruktion']],
+['[Schallschutz] Wann kann eine Gipskartonverkleidung die Schalldämmung verschlechtern?',['Wenn die Rohbauwand undicht, also nicht verputzt ist','Wenn die GK-Platten direkt mit einigen Gipsstreifen auf die Wand befestigt sind'],1],
+['[Schallschutz] Welche Verbindungen können bei einer zweischaligen Wand als Schallbrücken wirken?',['Schallbrücke = starre Verbindung zwischen den zwei Schalen','Mörtelbrücken','Fugenmassen','Rohrdurchführungen','Kanthölzer, Holzleisten, Nägel','Türrahmen','Besser: schwingungsfähige Ständer (Stahlblechprofile), beste Dämmung bei zwei getrennten Ständerreihen'],1],
+['[Schallschutz] Was versteht man unter Randeinspannung, und wie sollte sie ausgeführt werden?',['Befestigen leichter Wandschalen an Böden, Wänden und Decken','Dämmung mit Mineralwolle- oder Bitumenfilzstreifen an der Einspannstelle','Einspannen macht biegeweiche Schalen biegesteifer','Fenster: Befestigung der Scheiben im Falz, gegen den Rahmen so gedämmt, dass kein Körperschall übertragen wird'],1],
+['[Schallschutz] Wie kann die Hohlraumdämpfung einer zweischaligen Wand ausgeführt werden?',['Hohlraum mit schallschluckendem Material auskleiden (Mineralwolle)','Innenflächen offenporig ausbilden (Schallabsorber)'],1],
+['[Schallschutz] Wie darf eine Wandkonstruktion mit biegeweicher Vorsatzschale nicht ausgeführt werden?',['Die Vorsatzschale darf nicht vollflächig auf die Wand geklebt oder anbetoniert werden.']],
+['[Schallschutz] Nennen Sie Schallschutzmaßnahmen an Türen.',['Abdichtung der Türfalze','Türschwellenabdichtung','Bereich zwischen Rahmen und Wand vollflächig ausfüllen','Schallschluckkammern im Türfutter, Falz oder an der Unterkante','Türschlösser mit Abdeckscheiben','Türen mit Schwellen sind günstiger','Briefeinwurfschlitze mit zusätzlicher Abdeckung dämmen'],1],
+['[Schallschutz] Was sollte bei der Raumeinteilung in Bezug auf den Schallschutz beachtet werden?',['Zweckmäßige Grundrissanordnung','Schlafzimmer nicht neben Bad oder Treppenhaus','Laute Räume benachbarter Wohnungen nebeneinander (z. B. 2× Bad)','Bad neben der Küche'],1],
+['[Schallschutz] Welche Schallschutzmaßnahmen sind bei technischer Gebäudeausrüstung zu beachten?',['Leitungsrohre aus Kunststoff','Körperschalldämmende Zwischenteile an Waschbecken und Badewannen','Waschbecken und WC an Ständerwerk statt an massiven Wänden','Rohrschellen mit elastischen Zwischenlagern','Keine feste Verbindung zwischen Wänden und durchführenden Rohren','Müllabwurfschächte mit Entdröhnungsmasse','Raum zwischen Fallrohr und Schachtwand mit Schallschluckstoff füllen','Fahrstuhlschacht entkoppeln, Öfen schwimmend lagern'],1],
+['[Schallschutz] Wie kann die Trittschalldämmung von Holzbalkendecken verbessert werden, wenn die Balken sichtbar bleiben sollen?',['Rohdecke beschweren (Steine auflegen oder aufkleben), zwischen den Steinen offen lassen','Fugen im Bretterboden abdichten']],
+['[Schallschutz] Wie kann der Trittschallschutz von Treppen verbessert werden?',['<b>Neubau:</b> Treppenhaus mit einer Fuge vom Gebäude trennen, Läufe elastisch auf den Podesten lagern, offene Fuge zwischen Lauf und Wand, An- und Austrittsstufe gleitend auf Elastomermatten lagern','<b>Altbau:</b> Stufen elastisch lagern, Bodenbeläge bei Einfamilienhäusern (bei Mehrfamilienhäusern aus Brandschutzgründen nicht)']],
+['[Schallschutz] Welche planerischen Rahmenbedingungen beeinflussen den Schallschutz?',['Lage des Grundstücks (Straßen-, Flug-, Industrielärm)','Gebäudeorientierung','Raumzuordnung (laut neben laut, leise neben leise)','Bauart (massiv, Holzständerbau)','Fenster und Türen (Schallschutzverglasung)','TGA (Leitungsführung, Heizung, Außeneinheit, Waschmaschine/Trockner)','Nutzungsart (Wohnen, Büro, Hotel)','Ausführung der Wände (massiv, leicht)'],1],
+['[Schallschutz] Nennen Sie für die Schalldämmung einer Außenwand in Holzständerbauweise relevante Einflussfaktoren.',['Beplankung','Raster des Ständerwerks'],1],
+['[Schallschutz] Außenwand eines Mehrfamilienhauses mit R\'w,ges = 38 dB: Wie ist der Wert nach DIN 4109-1 zu beurteilen?',['Der Schallschutz ist ausreichend (siehe Schneider 23)']],
+['[Schallschutz] Der Bauherr wünscht gehobene Ansprüche. Was heißt das für den geschuldeten Schallschutz?',['Der Mindestschallschutz der DIN 4109 ist nicht ausreichend','Zusätzliche Beratung des Bauherrn zu Ausstattung und Niveaus (z. B. Schallschutzstufe II, VDI 4100)','Geschuldete Qualität schriftlich festhalten','Erhöhte Anforderungen frühzeitig in der Planung berücksichtigen'],1],
+['[Schallschutz] Nennen Sie drei Ursachen für die wachsende Bedeutung des Schallschutzes.',['Kleinere Baugrundstücke','Dichtere Bebauung','Unterschiedliche Nutzung von Wohneinheiten','Höheres Verkehrsaufkommen','Umnutzung von Gebäudeteilen','Erweiterung von Bestandsimmobilien'],1],
+['[Schallschutz] Nennen Sie drei Planungsgrundsätze, die den Schallschutz beeinflussen.',['Nutzungsart','Fenster und Türen','Grundstück','Wand- und Deckenarten'],1],
+['[Schallschutz] Erläutern Sie den Begriff Schallbrücke und Maßnahmen zur Vermeidung.',['Schwachpunkte in der Schalldämmung, z. B. feste Verbindungen zwischen den Schalen eines Wandsystems; sie übertragen den Schall unmittelbar','Vermeiden: schwingungsfähige Ständer, nicht zu starre Befestigung, im Idealfall zwei getrennte Ständerreihen']],
+['[Schallschutz] Eine Holzbalkendecke soll schallschutztechnisch verbessert werden. Nennen Sie 3 Maßnahmen.',['Abgehängte Decken','Entkopplung der Unterdecke von der Rohdecke','Größerer Abstand zwischen Rohdecke und Unterdecke','Mehr flächenbezogene Masse bei Estrich und Rohdecke'],1],
+['[Wärmeschutz] Ist eine höhere Dämmstoffstärke immer besser? Nennen Sie je 2 Vor- und Nachteile.',['<b>Vorteile:</b> Taupunkt verschiebt sich nach außen, Wärmebrücken werden weiter reduziert, wirkt auch im Sommer positiv','<b>Nachteile:</b> höhere Investitionskosten, mit jeder Schicht geringere Minderung des U-Wertes, schnelle Algenbildung außen (geringe Wärmestromdichte), geringere Wohnfläche, ggf. Probleme mit Abstandsflächen']],
+['[Wärmeschutz] Was ist eine Wärmebrücke, und welche Arten gibt es?',['Bereiche mit erhöhtem Wärmedurchgang bzw. Wärmeverlust durch unterschiedliche Wärmeleitfähigkeiten der Baustoffe','<b>Material-/konstruktionsbedingt:</b> unterschiedliche Wärmeleitfähigkeit, auskragende Bauteile','<b>Geometrisch:</b> z. B. Außenecken (kleine Innen-, große Außenfläche)','<b>Ausführungsbedingt:</b> Undichtigkeiten']],
+['[Wärmeschutz] Wann muss für ein neues Wohngebäude der Energieausweis dem Bauherrn ausgehändigt werden?',['Unverzüglich mit Fertigstellung des Bauwerks (GEG § 80)']],
+['[Wärmeschutz] Wie lange ist ein Energieausweis gültig?',['10 Jahre oder bis zu energetischen Änderungen am Gebäude (GEG § 79)']],
+['[Wärmeschutz] Was ist ein Referenzgebäude beim GEG-Nachweis?',['Gleiche Abmessungen wie das geplante Gebäude','Vorgegebene feste Anlagentechnik und definierte U-Werte der Bauteile (GEG § 15)']],
+['[Feuchteschutz] Im Dachgeschoss einer Bestandsimmobilie bildet sich Schimmel am massiven Kniestock (Dach wurde gedämmt). Nennen Sie die Ursachen.',['Tauwasserausfall auf Oberflächen','Eventuell Wärmebrücken','Hohe relative Luftfeuchtigkeit','Zu niedrige Raumtemperatur'],1],
+['[Feuchteschutz] Erläutern Sie den Prozess der Tauwasserbildung.',['Warme Luft kann mehr Feuchtigkeit aufnehmen als kalte','Beim Abkühlen feuchter Luft steigt die relative Luftfeuchte','Tauwasser entsteht an festen, kühlen Oberflächen bei Φ = 100 %']],
+['[Feuchteschutz] Welche baukonstruktiven Lösungen verhindern die Schimmelbildung?',['Gleichmäßige Oberflächentemperatur durch Innendämmung','Feuchteregulierende Innenputze aufbringen']]
+]},{id:'situationsaufgabe',name:'Schriftliche Situationsaufgabe',cards:[
+['[WDVS] Welche Brandkriterien gibt es, die auf Gebäudeaußenwände mit WDVS einwirken?',['<b>Fall A:</b> Brand eines benachbarten Gebäudes','<b>Fall B:</b> Brand außerhalb eines Gebäudes, z. B. Sockelbrand oder Balkonbrand','<b>Fall C:</b> Brand innerhalb eines Gebäudes, z. B. Raumbrand']],
+['[WDVS] Nennen Sie Maßnahmen zur Verhinderung der Brandübertragung.',['<b>Brandentwicklung im Brandraum reduzieren:</b> flächendeckende Löschanlagen','<b>Austretende Flammen von der Fassade ableiten:</b> rückgesetzte Geschossausbildungen, auskragende feuerwiderstandsfähige Bauteile (> 1,00 m), z. B. Schürzen','<b>Brandsichere Ausbildung von Wänden und Öffnungsverschlüssen in allen Geschossen:</b> keine Öffnungen oder automatisch gesteuerte, feuerwiderstandsfähige Verschlüsse aller Außenwandöffnungen','<b>Rechtzeitiger Löschangriff der Feuerwehr:</b> Brandfrüherkennung, kurze Alarmierungszeiten'],1],
+['[WDVS] Welche konstruktiven Brandschutzmaßnahmen gibt es gegen Raumbrand?',['<b>Dämmstoffdicke < 10 cm:</b> keine zusätzlichen konstruktiven Brandschutzmaßnahmen erforderlich','<b>Dämmstoffdicke 10 cm < d < 30 cm</b> (eine der Varianten):','<b>Variante A:</b> umlaufender Brandriegel','<b>Variante B:</b> Sturzschutz am Gebäude (Überstand 30 cm, Höhe 20 cm)','<b>Variante C:</b> dreiseitige Umfassung bei der Montage der Fenster in der Dämmstoffebene, bei Fenstern außerhalb der Wandebene'],1],
+['[WDVS] Welche Eigenschaften hat der Brandriegel?',['Mindestens 20 cm hohe Mineralwollestreifen','Rohdichte 60 kg/m³','Schmelzpunkt > 1000 °C','Vollflächige Verklebung mit mineralischem Mörtel','Dübelung im System nach Zulassung mit Spreizelement aus Stahl','Anbringung im Bereich des Deckenkopfes'],1],
+['[WDVS] Welche konstruktiven Brandschutzmaßnahmen gibt es gegen Brandeinwirkung von außen?',['<b>Fall A:</b> Brandriegel nach dem Sockel (max. 90 cm über OKG), nach dem EG und nach dem 2. OG','<b>Fall B:</b> EG komplett in nichtbrennbarem Dämmstoff, Brandriegel nach dem EG und nach dem 2. OG (max. Abstand 3 m zum 1. Brandriegel)','<b>Fall C:</b> EG und 1. OG in nichtbrennbarem Dämmstoff, Brandriegel nach dem 1. OG und nach dem 2. OG (max. Abstand 8 m zum 2. Brandriegel)'],1]
+]}];
+let C=[],KEY="",known=new Set(),queue=[],flipped=false,total=0;
+const $=id=>document.getElementById(id);
+function save(){if(GUEST)return;try{localStorage.setItem(KEY,JSON.stringify([...known].map(i=>C[i][0])))}catch(e){}pushDb()}
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function build(onlyOpen,mix){clearWrite();queue=C.map((_,i)=>i).filter(i=>!onlyOpen||!known.has(i));if(mix)shuffle(queue);flipped=false;render()}
+function html(c){const L=c[1];if(!c[2])return L.map(x=>"<p>"+x+"</p>").join("");return "<ul>"+L.map(x=>"<li>"+x+"</li>").join("")+"</ul>"}
+function render(){
+  $("bar").style.width=(known.size/total*100)+"%";
+  $("s1").textContent=known.size+" von "+total+" gewusst";
+  $("s2").textContent=queue.length+" Karten in dieser Runde";
+  const st=$("stage"),done=!queue.length;
+  $("bNo").disabled=$("bOk").disabled=done||!flipped;
+  if(done){st.innerHTML='<div class="done"><div class="q">Runde geschafft</div><p class="sub">'+(known.size===total?"Du hast alle Karten gewusst.":"Starte mit „Nur offene Karten“ eine neue Runde.")+'</p></div>';return}
+  const c=C[queue[0]];
+  st.innerHTML='<button class="card" id="card" aria-live="polite"><div class="tag">'+(flipped?"Antwort":"Frage")+' · Karte '+(queue[0]+1)+'</div>'+
+   (flipped?'<div class="q" style="font-size:16px;color:var(--mute);margin-bottom:10px">'+c[0]+'</div><div class="a">'+html(c)+'</div>':'<div class="q">'+c[0]+'</div><div class="hint">Antippen zum Umdrehen</div>')+'</button>';
+  $("card").onclick=flip;
+}
+function flip(){if(!queue.length)return;flipped=!flipped;render()}
+function answer(ok){
+  if(!queue.length||!flipped)return;
+  const i=queue.shift();clearWrite();
+  if(ok){known.add(i);save()}else{known.delete(i);save();queue.splice(Math.min(3,queue.length),0,i)}
+  flipped=false;render();
+}
+$("bOk").onclick=()=>answer(true);$("bNo").onclick=()=>answer(false);
+$("tShuf").onclick=()=>build(false,true);
+$("tOpen").onclick=()=>build(true,true);
+$("tReset").onclick=()=>{known.clear();save();build(false,true)};
+document.addEventListener("keydown",e=>{if(e.target.tagName==="TEXTAREA")return;if(e.key===" "){e.preventDefault();flip()}else if(e.key==="1")answer(false);else if(e.key==="2")answer(true)});
+const ta=$("txt"),cv=$("pad"),ctx=cv.getContext("2d");
+let drawing=false,sized=false,lastW=0;
+function size(){const r=cv.getBoundingClientRect(),d=window.devicePixelRatio||1;if(!r.width)return;cv.width=r.width*d;cv.height=r.height*d;ctx.setTransform(d,0,0,d,0,0);ctx.lineWidth=2.5;ctx.lineCap=ctx.lineJoin="round";sized=true;lastW=r.width}
+function clearWrite(){ta.value="";if(sized)ctx.clearRect(0,0,cv.width,cv.height)}
+function mode(draw){ta.style.display=draw?"none":"block";cv.style.display=draw?"block":"none";$("mTxt").classList.toggle("on",!draw);$("mDraw").classList.toggle("on",draw);if(draw&&(!sized||Math.abs(cv.getBoundingClientRect().width-lastW)>2))size()}
+const pos=e=>{const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
+cv.onpointerdown=e=>{e.preventDefault();cv.setPointerCapture(e.pointerId);drawing=true;ctx.strokeStyle=getComputedStyle(document.body).color;ctx.beginPath();const[x,y]=pos(e);ctx.moveTo(x,y);ctx.lineTo(x+.01,y);ctx.stroke()};
+cv.onpointermove=e=>{if(!drawing)return;const[x,y]=pos(e);ctx.lineTo(x,y);ctx.stroke()};
+cv.onpointerup=cv.onpointercancel=()=>{drawing=false};
+addEventListener("resize",()=>{if(sized&&cv.style.display==="block"&&Math.abs(cv.getBoundingClientRect().width-lastW)>2)size()});
+$("mTxt").onclick=()=>mode(false);$("mDraw").onclick=()=>mode(true);$("wClear").onclick=clearWrite;
+let UP="",GUEST=false;
+function lk(id){return "lernkarten:"+UP+id}
+function stored(id){if(GUEST)return[];try{return JSON.parse(localStorage.getItem(lk(id))||"[]")}catch(e){return[]}}
+function loadKnown(s){const r=s.removed||[],o=new Set();stored(s.id).forEach(x=>{let i;if(typeof x==="string")i=s.cards.findIndex(c=>c[0]===x);else if(r.includes(x))i=-1;else i=x-r.filter(y=>y<x).length;if(i>=0&&i<s.cards.length)o.add(i)});return o}
+function showHome(){queue=[];flipped=false;$("study").hidden=true;$("home").hidden=false;
+  $("list").innerHTML="";
+  SUBJECTS.forEach(s=>{const n=loadKnown(s).size,b=document.createElement("button");b.className="subj";
+    b.innerHTML="<b>"+s.name+"</b><small>"+s.cards.length+" Karten · "+n+" gewusst</small><div class=\"bar\"><i style=\"width:"+(n/s.cards.length*100)+"%\"></i></div>";
+    b.onclick=()=>openSubject(s.id);$("list").appendChild(b)})}
+function openSubject(id){const s=SUBJECTS.find(x=>x.id===id);C=s.cards;KEY=lk(id);known=loadKnown(s);total=C.length;
+  $("title").textContent=s.name;$("home").hidden=true;$("study").hidden=false;clearWrite();build(false,false)}
+$("back").onclick=showHome;
+let dbRef=null,pushT=0;
+function pushDb(){if(!dbRef)return;clearTimeout(pushT);pushT=setTimeout(()=>{const o={};SUBJECTS.forEach(s=>{o[s.id]=stored(s.id).filter(x=>typeof x==="string")});dbRef.set({subjects:o,updated:Date.now()}).then(()=>{$("sync").textContent="Dein Lernstand ist in deinem Konto gespeichert."}).catch(()=>{$("sync").textContent="Speichern im Konto nicht möglich. Der Lernstand bleibt nur in diesem Browser."})},600)}
+async function initSync(){
+  $("sync").textContent="Der Lernstand wird in diesem Browser gespeichert.";
+  try{
+    if(!window.claude||!claude.use)return;
+    const [db,user]=await Promise.all([claude.use("db"),claude.use("user")]);
+    if(!db||!user)return;
+    const uid=await user.id();if(!uid)return;
+    const ref=db.doc("data/users/"+uid+"/progress"),snap=await ref.get();
+    if(snap.exists){const d=snap.data()||{},subj=d.subjects||{};
+      SUBJECTS.forEach(s=>{if(Array.isArray(subj[s.id]))try{localStorage.setItem("lernkarten:"+s.id,JSON.stringify(subj[s.id]))}catch(e){}});
+      dbRef=ref;if(!$("home").hidden)showHome();
+      $("sync").textContent="Dein Lernstand ist in deinem Konto gespeichert.";
+    }else{dbRef=ref;pushDb()}
+  }catch(e){}
+}
+const STANDALONE=!(window.claude&&window.claude.use);
+const enc=new TextEncoder();
+const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("");
+async function hashPw(pw,salt){
+  if(window.crypto&&crypto.subtle){const k=await crypto.subtle.importKey("raw",enc.encode(pw),"PBKDF2",false,["deriveBits"]);return hex(await crypto.subtle.deriveBits({name:"PBKDF2",salt:enc.encode(salt),iterations:100000,hash:"SHA-256"},k,256))}
+  let h=5381;const s=salt+pw;for(let r=0;r<2000;r++)for(let i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))|0;return "f"+h}
+function users(){try{return JSON.parse(localStorage.getItem("lk:users")||"{}")}catch(e){return{}}}
+function msg(t){$("lmsg").textContent=t}
+function enter(name,guest){
+  GUEST=guest;UP=guest?"gast:":name.toLowerCase()+":";
+  if(!guest){try{localStorage.setItem("lk:session",name)}catch(e){}}
+  $("login").hidden=true;$("logout").hidden=false;
+  $("who").textContent=guest?"Gast: Der Lernstand wird nicht gespeichert.":"Angemeldet als "+name+".";
+  $("sync").textContent=guest?"":"Dein Lernstand wird in diesem Browser unter deinem Namen gespeichert.";
+  showHome();
+}
+function showLogin(){GUEST=false;UP="";$("home").hidden=true;$("study").hidden=true;$("login").hidden=false;$("logout").hidden=true;$("lu").value="";$("lp").value="";msg("")}
+async function doLogin(create){
+  const name=$("lu").value.trim(),pw=$("lp").value,all=users(),key=name.toLowerCase();
+  if(name.length<2){msg("Der Benutzername braucht mindestens 2 Zeichen.");return}
+  if(pw.length<4){msg("Das Passwort braucht mindestens 4 Zeichen.");return}
+  try{
+    if(create){
+      if(all[key]){msg("Diesen Benutzernamen gibt es schon. Melde dich an oder wähle einen anderen.");return}
+      const salt=hex(crypto.getRandomValues(new Uint8Array(12)));
+      all[key]={name:name,salt:salt,hash:await hashPw(pw,salt)};
+      localStorage.setItem("lk:users",JSON.stringify(all));enter(name,false);
+    }else{
+      const u=all[key];
+      if(!u||u.hash!==await hashPw(pw,u.salt)){msg("Benutzername oder Passwort stimmt nicht.");return}
+      enter(u.name,false);
+    }
+  }catch(e){msg("Speichern ist in diesem Browser nicht möglich. Prüfe, ob private Tabs oder Website-Daten blockiert sind.")}
+}
+$("lIn").onclick=()=>doLogin(false);$("lNew").onclick=()=>doLogin(true);
+$("lGuest").onclick=()=>enter("",true);
+$("lp").addEventListener("keydown",e=>{if(e.key==="Enter")doLogin(false)});
+$("logout").onclick=()=>{try{localStorage.removeItem("lk:session")}catch(e){}showLogin()};
+if(STANDALONE){
+  let s=null;try{s=localStorage.getItem("lk:session")}catch(e){}
+  const u=s&&users()[s.toLowerCase()];
+  if(u)enter(u.name,false);else showLogin();
+}else{showHome();initSync()}
+</script>
+</body>
+</html>
