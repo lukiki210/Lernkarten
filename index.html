@@ -338,7 +338,6 @@ function users(){try{return JSON.parse(localStorage.getItem("lk:users")||"{}")}c
 function msg(t){$("lmsg").textContent=t}
 function enter(name,guest){
   GUEST=guest;UP=guest?"gast:":name.toLowerCase()+":";
-  if(!guest){try{localStorage.setItem("lk:session",name)}catch(e){}}
   $("login").hidden=true;$("logout").hidden=false;
   $("who").textContent=guest?"Gast: Der Lernstand wird nicht gespeichert.":"Angemeldet als "+name+".";
   $("sync").textContent=guest?"":"Dein Lernstand wird in diesem Browser unter deinem Namen gespeichert.";
@@ -367,9 +366,9 @@ $("lGuest").onclick=()=>enter("",true);
 $("lp").addEventListener("keydown",e=>{if(e.key==="Enter")doLogin(false)});
 $("logout").onclick=()=>{try{localStorage.removeItem("lk:session")}catch(e){}showLogin()};
 if(STANDALONE){
-  let s=null;try{s=localStorage.getItem("lk:session")}catch(e){}
-  const u=s&&users()[s.toLowerCase()];
-  if(u)enter(u.name,false);else showLogin();
+  try{localStorage.removeItem("lk:session")}catch(e){}
+  showLogin();
+  addEventListener("pageshow",e=>{if(e.persisted)showLogin()});
 }else{showHome();initSync()}
 </script>
 </body>
