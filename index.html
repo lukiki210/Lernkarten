@@ -7,6 +7,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Lernkarten">
 <title>Lernkarten</title>
+<meta name="claude:search" content="Lernkarten-App zum Abfragen von Prüfungsstoff aus dem Baubereich. Man wählt ein Fach, dreht Karten um, markiert sie als gewusst oder zum Wiederholen und kann Antworten tippen oder mit dem Stift schreiben. Karteikasten-Stil mit Fortschrittsanzeige.">
 <style>
 :root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light;
 --bg:#eef1f4;--card:#fff;--ink:#14213d;--mute:#5b6478;--line:#c9d0db;--accent:#f2b705;--ok:#1f7a4d;--no:#b4372f}
@@ -550,6 +551,15 @@ const SUBJECTS=[{id:"auftragsabwicklung",name:"Auftragsabwicklung",removed:[8,10
 ["[Recht] Vertragsverhältnis AG/AN: Regievertrag", ["Stundenlohnvertrag: Abrechnung nach Aufwand (Stunden, Material, Geräte) mit vom AG abgezeichneten Stundenzetteln; für schwer kalkulierbare Arbeiten, z. B. in der Sanierung."]],
 ["[Baustelleneinrichtung] Lagerflächen: Was ist zu beachten?", ["Befestigt, eben, nahe am Kran/Einbauort, nach Material getrennt, witterungsgeschützt; im Baustelleneinrichtungsplan festlegen; öffentliche Flächen nur mit Sondernutzungserlaubnis."]],
 ["[Baustelleneinrichtung] Kranstellplatz: Was ist zu beachten?", ["Tragfähiger Untergrund (Bodenpressung), Abstand zu Baugrube/Böschung und Freileitungen; Schwenkbereich über Nachbar/Straße nur mit Genehmigung; Standsicherheitsnachweis und Abnahme."]]
+]},{id:'verkehrsabsicherung',name:'Baustellen-/Verkehrsabsicherung',cards:[
+['[Baustellenabsicherung] Was ist eine AKD?',['Arbeitsstellen kürzerer Dauer im Sinne der RSA: nicht länger als 24 Stunden.']],
+['[Baustellenabsicherung] Was ist eine ALD?',['Arbeitsstellen längerer Dauer im Sinne der RSA: länger als 24 Stunden.']],
+['[Baustellenabsicherung] Wie hoch ist die Aufstellhöhe der Verkehrszeichen?',['2,20 m außerhalb der Fahrbahn sowie Geh- und Radwege','4,50 m an Verkehrszeichenbrücken','1,50 m innerorts, z. B. Mittelinsel, Grünstreifen','1,50 m außerorts bei mehrstreifigen Straßen'],1],
+['[Baustellenabsicherung] Was sind die Geltungsbereiche von RSA 21 und ASR A5.2?',['<b>RSA 21:</b> gilt für den Straßenverkehr.','<b>ASR A5.2:</b> gilt für den Arbeitsschutz.']],
+['[Baustellenabsicherung] Wie lautet das Grundprinzip der ASR (STOP)?',['<b>S</b> (Substituieren)','<b>T</b> (technische Maßnahmen)','<b>O</b> (organisatorische Maßnahmen)','<b>P</b> (personenbezogene Maßnahmen)'],1],
+['[Baustellenabsicherung] Welche Festlegungen trifft die ASR A5.2 bezüglich Abständen?',['Seitlicher Sicherheitsabstand sQ','Mindestbreiten für Arbeitsplätze BM','Sicherheitsabstand in Längsrichtung SL'],1],
+['[Baustellenabsicherung] Was muss beantragt werden, wenn eine Baustelle den öffentlichen Verkehrsbereich tangiert?',['Der Unternehmer muss eine verkehrsrechtliche Anordnung ausfüllen und einreichen. Dabei hat er einen Verkehrszeichenplan (Regelplan) beizulegen, damit die Situation auf der Baustelle beurteilt werden kann.','Die ordnungsgemäße Aufstellung und die Überprüfung während der Vorhaltezeit obliegt dem Auftragnehmer bzw. demjenigen, der in der verkehrsrechtlichen Anordnung als Verantwortlicher eingetragen ist.','Für die Kontrolle der Einhaltung der Regelpläne können die Straßenverkehrsbehörde, die Polizei, die Bauleitung des Bauherrn und/oder der SiGe-Koordinator auf der Baustelle auftreten.','Die Kontrollhäufigkeit der Verkehrsführung sollte in angemessenen zeitlichen Abständen und je nach Schwierigkeit der Beschilderung stattfinden (Wortlaut RSA 21).']],
+['[Baustellenabsicherung] Nenne die unterschiedlichen Verkehrszeichen.',['Gefahrenzeichen','Vorschriftszeichen','Richtzeichen'],1]
 ]}];
 let C=[],KEY="",known=new Set(),queue=[],flipped=false,total=0;
 const $=id=>document.getElementById(id);
